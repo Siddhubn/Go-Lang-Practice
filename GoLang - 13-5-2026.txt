@@ -1,0 +1,371 @@
+GoLang:
+vid 1:
+Introduction and Setup:
+- go - fast statically typed[variable types are checked before in time by the compiler], compiled language
+- python interpreted language - executed line by line
+- go is a OOP in its own way
+go file extension is .go.
+
+vid 2:
+demo code:
+main.go
+package main  // just like java package
+import "fmt"  // package from the go standard library
+// fmt is for formatting strings and printing messages to the console
+func main(){
+	fmt.Println("Hello, World") // when we use methods after . the first letter always start in capital letter
+}
+command to run go file: go run main.go
+
+vid 3:
+Variables, Strings & Numbers
+can use the // for single line comments
+code:
+package main
+import "fmt"
+func main(){
+     //strings var - variable, nameOne - variable name assigning, string - variable datatype
+     var nameOne string = "mario"; // we are explicitly defining the datatype
+     var nameTwo = "luigi" // dynamically identifies the datatype and assigns it automaticaly
+     var nameThree string // we have defined its string and left empty
+     // empty variable with string has empty string as value
+     // cannot assign a number to a datatype string defined variable
+     // if we declared and not used the variable that is an error in go
+     // if we declared the package imported and if it is not used it shows an error
+     
+     // we can define a variable without the var keyword     
+     nameFour := "Yoshi" // go automatically infers this to be a string[showhand assignment]
+     // instead of var we are using :=, which cant be used outside of a function
+     // when we need to define/declare a variable outside a function we need to use
+     // var variableName datatype = value
+     fmt.Println(nameOne)
+     // Integers in Go
+     var ageOne int = 20
+     var ageTwo = 30
+     ageThree := 40
+     fmt.Println(ageOne,ageTwo,ageThree)
+     // can specify variations of the int type by
+     // bits and memory
+     var numOne int8 = 25   // int can be defined from int8[-128 to 128] to int64
+     var numTwo int8 = -128
+     var numThree uint=25// uint stands for unsigned int where we cant have a neg num in it
+     // uint can range from uint8[can go beyond 127 because -num was cancelled so its now 0 to 255] to uint64
+
+     // float 
+     var scoreOne float32 = 25.98
+     var scoreTwo float64 = 6656466546656546465  // highly used becoz of higher precision
+     scoreThree :=1.5 // automatically assigns int or float
+}
+
+Vid 4:
+Printing and Formatting Strings
+code:
+package main
+import "fmt"
+func main(){
+      fmt.Println() // ends with \n automatically
+//all of the methods accessing from a package, first letter must be capital
+      fmt.Print() // doesnt move to the next line at the end, 
+      // we can manually move to the next line using \n
+      age := 65
+      name := 25
+      fmt.Println("my age is",age,"and my name is",name) //variable embedded string
+      // Formatted String [Printf, %_ = format specifier]
+      fmt.Printf("my age is %v and name is %v \n",age,num)
+      // the %v[format specifiers] is replaced by the arguments passed, order sensitive
+      // format specifiers: %v - default format for variable
+      // %q - used to represent the variable's[arguments] value as quotes in console
+	// %q only works on strings, doesn't work for age as it is int
+	// displays "#" if %q is used on a int variable
+      fmt.Printf("my age is %q and name is %q \n",age,num)
+      // %t - used to know the type of the variable
+      fmt.Printf("age is of type %t\n",age)
+      // %f - used to format a float value
+      fmt.Printf("you scored %f points! \n", 255.55) //value can be directly passed here
+      // can limit the number of decimals and round off being shown after . by using %0.nf
+      // n replaced by the number of places to be shown
+      fmt.Printf("you scored %0.2f points! \n", 245.555)
+      // Sprintf (Save formatting strings) - allows to store a formatted string into a var
+      var str = fmt.Sprintf("the age is %v and the name is %v",age,name)
+      fmt.Println("the saved string is: ",str)
+}
+
+vid 5:
+Arrays & Slices
+code:
+package main
+import "fmt"
+func main(){
+    // var variable name [size]datatype = [size]datatype{value1,..}-syntax for define array
+    var ages [3]int = [3]int{20,25,28} //fixed length, need to mention values in {}
+    var ages = [3]int{20,25,38} 
+    // its okay even if the datatype is not defined but the format must be proper
+    // can print the array by variable, can print the size of the array using len(ages)
+    fmt.Println(ages,len(ages))
+    names:=[4]string{"yoshi","mario","peach","bowser"} //showhand opearator
+    fmt.Println(names,len(names))
+    
+    // slices (use arrays under the hood)
+    var scores = []int{100,50,60} //is a slice not an array which has a fixed length
+    // can change one of these values
+    names[1]="luigi"
+    scores[2]=25
+    // can append items to a slice but not an array
+    append(scores,85) // doesnt actually change the scores variable, it returns a new slice
+    // in order to append the array with the values we need to add it to the variable by
+    scores=append(scores,85) // its like overwriting the variable with new slice
+    fmt.Println(scores, len(scores))
+    // Slice Ranges
+    rangeOne := names[1:3]
+    rangeTwo := names[2:]
+    rangeThree := names[:3]
+    fmt.Println(rangeOne, rangeTwo)
+    rangeOne = append(rangeOne, "koopa") 
+    fmt.Println(rangeOne)
+}
+
+Vid 6:
+The Standard Library
+fmt - Printf, Println
+Packages:[strings]
+fmt.Println(strings,sort,)
+
+code:
+package main
+import "fmt"
+func main(){
+     greeting := "hello there friends!"
+     fmt.Println(strings.Contains(greeting, "hello"))//returns true if present in the value
+     fmt.Pritnln(strings.ReplaceAll(greeting,"hello","hi"))// doesnt actually alter the str
+     //replaceAll doesnt alter the string, it just returns a new copy with correction
+     fmt.Println(strings.ToUpper(greeting)) // all chars to uppercase
+     fmt.Println(strings.Index(greeting,'ll')) // returns the position
+     fmt.Println(strings.Split(greeting," ")) // return the response as an array of sep
+     
+     ages := []int{45,20,35,30,75,60,50,25}
+     sort.Ints(ages) //package and method to sort an array of integers, argument - slice
+     // Sort packages Ints method makes changes to the original array
+     index :=sort.SearchInts(ages, 30) //returns the position inside the ages after sort
+     fmt.Println(index) // if the passed number not present returns last position
+
+     // sort with strings
+     names := []strings{"yoshi","mario","peach","howser","luigi"}
+     sort.Strings(names) //directly sorts the original array
+     fmt.Println(names)
+     fmt.Println(sort.SearchStrings(names, "howser"))
+}
+
+Vid 7:
+Loops
+
+code:
+package main
+import "fmt"
+func main(){
+      x := 0
+      for x < 5 {    // works like a while loop in this case
+          fmt.Println("Value of x is: ",x)
+          x++
+	}
+      for i:=0; i<5; i++{ // works like a regular for loop
+	   fmt.Println("Value of i is: ",i)
+	}
+      names := []string{"maria","peach","howser"}
+      for i:=0;i<len(names);i++{
+	   fmt.Println("Value of i is",names[i])
+	}
+      for index,value := range names { works like a for in loop
+	   fmt.Printf("the value at index %v is %v \n", index, value)
+	}
+      for _,value:= range names { //index not used so it will show error, replace it 
+                                        with _
+	   fmt.Printf("the value is %v" \n,value) // _ can be used when defined and 
+                                                       currently not used
+	}
+      for _,value:= range names { //index not used so it will show error, replace it 
+                                        with _
+	   fmt.Printf("the value is %v" \n,value) // _ can be used when defined and 
+                                                       currently not used
+           value="new string" // value will not be changed in the slice
+	}
+}
+
+Vid 8:
+Boolean Conditionals:
+code:
+package main
+import "fmt"
+func main(){
+	age:=45
+	fmt.Println(age<=50) //true
+	fmt.Println(age>=50) //false
+	fmt.Println(age==45) //true
+	fmt.Println(age!=50) //true
+	if age<30{
+	   fmt.Println("age is less than 30")
+	} else if age < 40 {
+	   fmt.Println("age is less than 40")
+	} else {
+	   fmt.Println("age is not less than 45")
+	}
+	names := []string{"mario","luigi","yoshi","peach","howser"}
+	for index,value := range names {
+	   if index == 1 {
+		 fmt.Println("continuing at pos", index)
+		 continue // break out of current iteration and continue with the loop
+		}
+           if index > 2 {
+		 fmt.Println("breaking at pos %v \n",index)
+		 break
+		}
+	   fmt.Printf("the value at pos %v is %v \n",index,value)
+	}
+}
+
+Vid 9:
+Using Functions:
+code:
+package main
+import (
+	"fmt"
+	"math"
+	)
+
+func sayGreeting(name string){
+	fmt.Printf("Good morning %v \n",name)
+}
+func sayBye(name string){
+	fmt.Printf("GoodBye %v \n", name)
+}
+func cycleNames(names []string, cycle func(string)){
+	for _,name := range names {
+		cycle(name)
+	}
+}
+func circleArea(r float64) float64{
+	return math.Pi *r*r
+}
+
+//usually parameters in go set with a single letter cause they are overloaded with the arguments
+
+// when returning a value, the return type must be specified after the parameters
+func main(){
+	sayGreeting("mario")
+	sayGreeting("luigi")
+	sayBye("peach")
+	cycleNames([]string{"maria","peach","luigi"},sayGreeting)
+	cycleNames([]string{"maria","peach","luigi"},sayBye)
+	a1=circleArea(10.5)
+	a2=circleArea(22)
+	fmt.Printf("area of circle: %0.2f",a1)
+}
+
+Vid 10:
+Multiple Return Values
+
+code:
+package main
+import ("fmt" "strings")
+func getInitials(name string) (string, string) {
+	cap := strings.ToUpper(name)
+	parts := strings.Split(cap, " ")
+	initials := []string{}
+	for _, part := range parts {
+		initials = append(initials, part[:1])
+	}
+	if len(initials) > 1 {
+		return initials[0], initials[1]
+	}
+	return initials[0], "_"
+}
+
+func main(){
+	initialOne, initialTwo := getInitials("tony stark")
+	initialThree, initialFour := getInitials("captain")
+	fmt.Printf("initials are %v and %v \n", initialOne, initialTwo)
+	fmt.Printf("initials are %v and %v \n", initialThree, initialFour)
+}
+
+Vid 11:
+Package Scope [more than file and inherit]
+
+code:
+file1: main.go
+package main
+import "fmt"
+var score = 99
+func main(){
+	var score = 99  // this becomes local scope where this is not accessible from other files from the same package
+	sayHello("Siddharth")
+	for _,v := range Points{
+		fmt.Println(v)
+	}
+	showScore()
+}
+
+file2: greetings.go
+code:
+package main    // must be same or else wont be able to share variables,functions btw files
+                    // no need a main function here, there must be only one main function 
+                       in a package
+import "fmt"
+var Points= []int{20,90,100,45,70}
+
+func sayHello(name string){
+	fmt.Printf("Hello %v \n",name)
+}
+func showScore(){
+	fmt.Println("you scored this many points:",score)
+}
+
+must run both the files together to make sure that the file 2 is accessed by the file 1,
+for which we can use the command
+go run main.go greetings.go
+
+Vid 12
+Maps
+maps are like dictionaries in python and objects in js (more or less)
+in go, map's keys all must be of same datatype, [unlike in python they can be different]
+and also the map's values must be of the same datatype within a single map. for example we can have a map where all the keys are strings and values are all integers
+syntax for a map: 
+Ex: menu:=map[string]float64{
+	"soup":499,
+	"salad":799,
+	"pie":299,
+	"noodles":899,  // comma must be added after the last key-value pair in a map
+	}
+code:
+package main
+import "fmt"
+func main(){
+	menu:=map[string]float64{
+		"soup":499,
+		"salad":799,
+		"pie":299,
+		"noodles":899,  // comma mustbe added afterthelast key-value pair in a map
+	}
+	fmt.Println(menu)         // prints the output as map[key-value pairs]
+	fmt.Println(menu["pie"])  // prints the value of the key specified
+
+	// looping maps
+	for k,v := range menu{
+		fmt.Println(k,"-",v)
+	}
+
+	// ints as key type
+	phonebook:=map[int]:string{
+		5549484884: "mario",
+		6544846684: "peach",
+		4646465564: "luigi",
+	}
+	fmt.Println(phonebook)
+	fmt.Println(phonebook[5549484884])
+	for k,v := range phonebook{
+		fmt.Println(k,"-",v)
+	}
+	// updating an item in the map
+	phonebook[6544846684]="howser" // it has to be a string cause allvalues are strings
+	fmt.Println(phonebook)
+	phonebook[4646465564]="yoshi"
+	fmt.Println(phonebook)
+}
