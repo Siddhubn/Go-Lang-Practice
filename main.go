@@ -36,6 +36,15 @@ func getInitials(name string) (string, string) {
 	return initials[0], "_"
 }
 
+func updateName(name string) string {
+	name = "tifa"
+	return name
+}
+
+func updateMenu(m map[string]float64) {
+	m["pie"] = 669
+}
+
 var Score int = 99
 
 func main() {
@@ -261,5 +270,23 @@ func main() {
 		fmt.Println(phonebook)
 		phonebook[4646465564] = "yoshi"
 		fmt.Println(phonebook)
+	*/
+	/*
+		// group A types: strings, ints, bools, floats, arrays, structs
+		name := "tifa"
+		updateName(name)
+		fmt.Println(name) // output remains unchanged cause we have passed it as value
+		// everytime we call a function go creates a copy of the variable
+		// computer memory - 0x0001[age] - 35, 0x0002, 0x0003
+		// age acts as the label for the computer memory
+		name = updateName(name) //this will update the variable with the new value
+		fmt.Println(name)       // thats the value values are passed thru group A
+		// group B types -> slices, maps, functions
+		menu := map[string]float64{
+			"pie":       595,
+			"ice cream": 399,
+		}
+		updateMenu(menu)
+		fmt.Println(menu)
 	*/
 }
