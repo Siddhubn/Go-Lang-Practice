@@ -369,3 +369,492 @@ func main(){
 	phonebook[4646465564]="yoshi"
 	fmt.Println(phonebook)
 }
+
+Vid 13:
+Pass by Values
+Go is a Pass-by-value Language
+- Go makes "copies" of values when passed into functions
+
+variable types can be split up into two distinct groups:
+Group A : Strings, Ints, Floats, Booleans, Arrays, Structs
+Group B : Slices, Maps, Functions 
+
+code: 
+package main
+import "fmt"
+func updateName(x string) string{
+	x="wedge"
+	return x
+}
+
+func updateMenu(y map[string]float64){
+	y["coffee"]=299	 // key coffee doesn't exist hence gets created and updates the map
+}
+
+func main() {
+	// group A types: strings, ints, bools, floats, arrays, structs
+	name := "tifa"
+	updateName(name)
+	fmt.Println(name) // output remains unchanged cause we have passed it as value
+// everytime we call a function go creates a copy of the variable
+// computer memory - 0x0001[age] - 35, 0x0002, 0x0003
+// age acts as the label for the computer memory
+	name = updateName(name) //this will update the variable with the new value
+	fmt.Println(name) // thats the value values are passed thru group A
+	// group B types -> slices, maps, functions
+	menu:=map[string]float64{
+	"pie": 595,
+	"ice cream": 399,
+	}
+	updateMenu(menu)
+	fmt.Println(menu)
+}
+
+group A's type doesn't actually change the value
+group B's type updates actually into the variable
+
+when we create a variable which is a type from Group B, go does 2 things, it stores the underlying data in the memory in its own block, then it stores the value which contains the other information including a pointer to the underlying data in another block, the variable name is associated with this memory block,
+so in essence, the value is split up into multiple memory locations, the underlying data in one wrapper to the underlying data in other
+pointer's job is to point to another location
+when we pass an argument to group b kinda types, go still creates a copy of the pointer, but it is still pointing to the memory address it is initialised, where changes made will change the original value.
+Ex: updateMenu(menu)
+    func updateMenu(m map[string]float64){
+	m["pie"]=4.99
+	}
+
+to give them proper names, we can call the 
+Group A as Non-Pointer Values: Strings, Ints, Floats, Booleans, Arrays, Structs
+Group B as Pointer Wrapper Values: Slices, Maps, Functions
+
+
+Vid 14:
+Pointers:
+Pointer wrapper values - happens automatically when a slice/maps/functions are created,
+we can also manually create pointers for datatypes like strings, Ints, Floats, Booleans, Arrays, Structs
+Pointers are datatypes themselves, when we create them they are stored in their own memory block pointing to another memory location.
+
+code:
+package main
+import "fmt"
+func updateName(n *string){
+	*n="howser"
+}
+func main(){
+	name:="tifa"
+	updateName(name)
+	fmt.Println(name)
+	// fmt.Println("memory address of name is: ",&name) // reference to the pointer
+	m:=&name
+	//fmt.Println("memory address:",m)
+	//fmt.Println("value at memory address:",*m) // dereference to the value
+	fmt.Println(name)
+	updateName(m)
+	fmt.Println(name)
+}
+
+Vid 15:
+Structs and Custom Types
+in go we dont use classes, instead we can create custom types using a struct, another datatype in go. struct basically is a blueprint which describes a type of data.
+create a new file to define the struct
+code:
+file1[bill.go]:
+package main
+// below is the syntax for creating a custom type
+type bill struct{             //our struct or custom type
+	name string
+	items map[string]float64
+	tip float64
+}
+
+// make new bills
+func newBill(name string) bill {          // object creation function
+	b:=bill{                          // b is a local variable
+           name: name,                    // can initialise the values for the properties                      
+    	   items: map[string]float64{}
+	   tip:0,
+	}    
+	return b                     
+}
+
+code:
+file2[main.go]:
+package main
+import "fmt"
+func main(){
+	mybill:=newBill("Mario's bill")
+	fmt.Println(mybill)
+}
+
+Vid 16:
+Receiver Functions:
+
+code:
+// below is the syntax for creating a custom type
+type bill struct{             //our struct or custom type
+	name string
+	items map[string]float64
+	tip float64
+}
+
+// make new bills
+func newBill(name string) bill {          // object creation function
+	b:=bill{                          // b is a local variable
+           name: name,                    // can initialise the values for the properties                      
+    	   items: map[string]float64{"pie": 599, "cake": 399}
+	   tip:0,
+	}    
+	return b                     
+}
+
+//format the bill
+func (b bill) format() string{          // receiver function
+	// limiting the function only to the bill object
+	// associated to bill object
+	fs := "Bill Breakdown: \n"
+	var total float64 = 0
+	// list items
+	for k,v := range b.items{
+		fs+=fmt.Sprintf("%v ...$ %v \n",k+":",v)
+		total+=v
+	}
+	//total
+	fs+=fmt.Sprintf("%v ... $%0.2f","Total:",total)
+
+	return fs
+}
+
+code:
+file2[main.go]:
+package main
+import "fmt"
+func main(){
+	mybill:=newBill("Mario's bill")
+	fmt.Println(mybill)
+	fmt.Println(mybill.format())    //Associated to bill object	
+}
+
+Vid 17:
+Receiver Functions with Pointers
+
+code:
+package main
+
+type bill struct{
+	name string
+	items map[string]float64
+	tip float64
+}
+
+func newBill(name string) bill {
+	b:= bill{
+		name: name,
+		items: map[string]float{},
+		tip: 0
+	}
+	return b
+}
+
+// format the bill
+func (b *bill) format() string {
+	fs:="Bill Breakdown: \n"
+	var total float64 = 0
+	//list items
+	for k,v := range b.items{
+		fs+=fmt.Sprintf("%-25v: ...$%v\n",k,v)
+		total+=v
+	}
+
+	//add tip
+	fs+=fmt.Sprintf("%-25v ...$%v\n","Tip amount: ",b.tip)
+
+	// total
+	total+=b.tip
+	fs+=fmt.Sprintf("%-25v ...$%0.2f\n","total: ",total)
+	return fs
+}
+
+// update tip
+func (b *bill) updateTip(tip float64){      // pointer for the object param
+	b.tip = tip            
+}
+
+// Rule of thumb: whenever we are calling a method where we are updating something
+// need to make sure the object param is referenced as a pointer
+
+func (b *bill) addItem(name string, price float64){
+	b.items[name]=price
+}
+
+main.go:
+package main
+import "fmt"
+func main() {
+	mybill:=newBill("mario's bill")
+	mybill.updateTip(5.0)
+	mybill.addItem("noodle",899)
+	fmt.Println(mybill.formtat())
+}
+
+Vid 18:
+User Input:
+
+code:
+package main
+
+import ("fmt" "os" "strings")
+
+func createBill() bill{
+  reader := bufio.NewReader(os.Stdin)//package used to ask input, NewReader method toaccept
+  fmt.Print("Create a new bill name:")
+  name, _ := reader.ReadString('\n')// must be in single charater, the main usable read var
+					// capture the data when enter is pressed
+  name = strings.TrimSpace(name)        // trimming the space
+  b:=newBill(name)
+  fmt.Println("Created the bill  - ",b.name)
+  return b
+}
+
+func main(){
+	mybill := createBill()
+	fmt.Println(mybill)
+}
+--------------------
+package main
+import ("fmt" "bufio" "strings")
+// sep input taking function
+func getInput(prompt string, r *Bufio.Reader) (string,err) {
+	fmt.Print(prompt)
+	input,err:=r.ReadString('\n')
+	return strings.TrimSpace(input),err
+}
+func createBill() bill {
+	reader:= budio.NewReader(os.stdin)
+	name, _ := getInput("Create a new bill name: ",reader)
+	b:=newBill(name)
+	return b
+}
+func promptOptions(b bill){
+	reader:=bufio.NewReader(os.Stdin)
+	option,_:=getInput("Choose the option (a-add item,s-save the bill,t-tip): ",reader)
+	fmt.Println(option)
+}
+func main(){
+	bill:=createBill()
+	promptOptions(bill)
+}
+
+Vid 19:
+Switch Statements:
+
+code:
+func promptOptions(b bill){
+	reader:=bufio.NewReader(os.Stdin)
+	opt,_:=getInput(""Choose the option (a-add item,s-save the bill,t-tip): ",reader)
+	switch opt{
+		case "a":
+			name,_:=getInput("Item name: ",reader)
+			price,_:=getInput("Item price: ",reader)
+			fmt.Println(name,price)
+		case "s":
+			fmt.Println("you chose s")
+		case "t":
+			tip,_:=getInput("Tip amount: ",reader)
+			fmt.Println(tip)
+		default:
+			fmt.Println("choose a valid option")	
+			promptOptions(b)   // repetative responses
+	}
+}
+
+// when we take data from the user as input, it is received in string form, whatever the response given to it, in order to update the values into the custom type we need to convert these into float64 as the accepted and expected datatype.
+
+Vid 20:
+Parsing Floats:
+// input sent by user is recieved in the form of string, but in order to update in the data members it must be in float64, so we need to parse it into float on order to update the data members
+
+code:
+package main
+import ("fmt" "os" "strings" "strconv")
+func promptOptions(b bill){
+	reader:=bufio.NewReader(os.Stdin)
+	opt,_:=getInput(""Choose the option (a-add item,s-save the bill,t-tip): ",reader)
+	switch opt{
+		case "a":
+			name,_:=getInput("Item name: ",reader)
+			price,_:=getInput("Item price: ",reader) 
+			p,err:=strconv.ParseFloat(price,64)
+			if err!=nil{
+				fmt.Println("the price must be a number")
+				promptOptions(b)
+			}
+			b.addItem(name,p)
+			fmt.Println("Item added - ",name,price)
+			promptOptions(b)
+		case "s":
+			fmt.Println("you chose to save the bill", b)
+			
+		case "t":
+			tip,_:=getInput("Tip amount: ",reader)
+			fmt.Println(tip)
+			t=strconv.ParseFloat(tip,64)
+			if err!=nil{
+				fmt.Println("the tip must be a number")
+				promptOptions(b)
+			}
+			b.updateTip(t)
+			fmt.Println("tip added - ",tip)
+			promptOptions(b)			
+		default:
+			fmt.Println("choose a valid option")	
+			promptOptions(b)   // repetative responses
+	}
+}
+
+func main(){
+	bill:=createBill()
+	fmt.Println(bill)
+}
+
+Vid 21:
+Saving Files:
+
+code:
+package main
+import ("fmt" "os" "strings" "strconv")
+func promptOptions(b bill){
+	reader:=bufio.NewReader(os.Stdin)
+	opt,_:=getInput(""Choose the option (a-add item,s-save the bill,t-tip): ",reader)
+	switch opt{
+		case "a":
+			name,_:=getInput("Item name: ",reader)
+			price,_:=getInput("Item price: ",reader) 
+			p,err:=strconv.ParseFloat(price,64)
+			if err!=nil{
+				fmt.Println("the price must be a number")
+				promptOptions(b)
+			}
+			b.addItem(name,p)
+			fmt.Println("Item added - ",name,price)
+			promptOptions(b)
+		case "s":
+			b.save()
+			fmt.Println("you saved the file - ", b.name)
+			
+		case "t":
+			tip,_:=getInput("Tip amount: ",reader)
+			fmt.Println(tip)
+			t=strconv.ParseFloat(tip,64)
+			if err!=nil{
+				fmt.Println("the tip must be a number")
+				promptOptions(b)
+			}
+			b.updateTip(t)
+			fmt.Println("tip added - ",tip)
+			promptOptions(b)			
+		default:
+			fmt.Println("choose a valid option")	
+			promptOptions(b)   // repetative responses
+	}
+}
+
+file 2:
+bill.go
+// alongside the functions addItem, updateTip functions
+// save bill
+// create a bills folder within the same directory where we can store the bills
+
+func (b *bill) save(){
+	data:=[]byte(b.format())  // byte slice // turn the formatted string to byte
+// .format() gives us a string we convert that into a byte using the byte and store it in data variable
+	err:=os.WriteFile("bills/"+b.name+".txt",data, 0644) //0644 is the Permissions
+// writing a file using os requires 3 params - filename, data to add, file permissions
+	if err!=nil{
+		panic(err)   //method used to stop the flow and program errors
+	}
+	fmt.Println("bill was saved to file")
+}
+
+func promptOptions(b bill){
+	reader:=bufio.NewReader(os.Stdin)
+	opt,_:=getInput(""Choose the option (a-add item,s-save the bill,t-tip): ",reader)
+	switch opt{
+		case "a":
+			name,_:=getInput("Item name: ",reader)
+			price,_:=getInput("Item price: ",reader) 
+			p,err:=strconv.ParseFloat(price,64)
+			if err!=nil{
+				fmt.Println("the price must be a number")
+				promptOptions(b)
+			}
+			b.addItem(name,p)
+			fmt.Println("Item added - ",name,price)
+			promptOptions(b)
+		case "s":
+			b.save()
+			fmt.Println("you saved the file - ", b.name)
+			
+		case "t":
+			tip,_:=getInput("Tip amount: ",reader)
+			fmt.Println(tip)
+			t=strconv.ParseFloat(tip,64)
+			if err!=nil{
+				fmt.Println("the tip must be a number")
+				promptOptions(b)
+			}
+			b.updateTip(t)
+			fmt.Println("tip added - ",tip)
+			promptOptions(b)			
+		default:
+			fmt.Println("choose a valid option")	
+			promptOptions(b)   // repetative responses
+	}
+}
+
+func main(){
+	bill:=createBill()
+	fmt.Println(bill)
+}
+
+func (b *bill) save() {
+	data=[]byte(b.format())
+	err:=os.WriteFile("Bills/"+b.name+".txt",data,0644)
+	if err!=nil{
+		panic(err)
+	}
+	fmt.Println("bill was saved to file")
+	
+}
+
+// above code would save the formatted bill into the bills\ folder and also running the program again and again with different bill names allows to create mutliple bill files and gets stored within the directory
+
+Vid 22:
+Interfaces:
+
+file1.go
+type square struct {
+	length float64
+}
+type circle struct {
+	radius float64
+}
+
+// square methods
+func (s square) area() float64{
+	return s.length * s.length
+}
+func (s square) circumf() float64{
+	return s.length * 4
+}
+
+// circle methods
+func (c circle) area() float64{
+	return math.Pi*c.radius*c.radius
+}
+func (c circle) circumf() float64{
+	return 2 * math.Pi * c.radius
+}
+
+func printShapeInfo(s){
+	fmt.Printf("area of %T is: %0.2f \n",s,s.area())
+	fmt.Printf("circumference of %T is: %0.2f \n",s,s.circumf())
+}

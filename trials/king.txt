@@ -1,0 +1,8 @@
+Bill Breakdown : 
+noodle                   : ...$89
+gobi                     : ...$99
+rice                     : ...$100
+coffee                   : ...$250
+sugar                    : ...$100
+Tip Amount               : ...$50
+Total:                    ...$688.00

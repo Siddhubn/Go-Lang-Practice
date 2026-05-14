@@ -1,8 +1,11 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"math"
+	"os"
+	"strconv"
 	"strings"
 )
 
@@ -36,9 +39,8 @@ func getInitials(name string) (string, string) {
 	return initials[0], "_"
 }
 
-func updateName(name string) string {
-	name = "tifa"
-	return name
+func updateName(name *string) {
+	*name = "howser"
 }
 
 func updateMenu(m map[string]float64) {
@@ -46,6 +48,55 @@ func updateMenu(m map[string]float64) {
 }
 
 var Score int = 99
+
+func getInput(prompt string, r *bufio.Reader) (string, error) {
+	fmt.Print(prompt)
+	input, err := r.ReadString('\n')
+	return strings.TrimSpace(input), err
+}
+
+func createBill() bill {
+	reader := bufio.NewReader(os.Stdin)
+	name, _ := getInput("Enter the name of the bill: ", reader)
+	b := newBill(name)
+	fmt.Println("Created the bill - ", b.name)
+	return b
+}
+
+func promptOptions(b bill) {
+	reader := bufio.NewReader(os.Stdin)
+	opt, _ := getInput("choose an option (a-add item, s-save file, t-add tip): ", reader)
+	switch opt {
+	case "a":
+		item, _ := getInput("Item name: ", reader)
+		price, _ := getInput("Item Price: ", reader)
+		p, err := strconv.ParseFloat(price, 64)
+		if err != nil {
+			fmt.Println("The price is not a number")
+			promptOptions(b)
+		}
+		b.addItem(item, p)
+		fmt.Println("Item added - ", item, price)
+		promptOptions(b)
+	case "s":
+		b.save()
+		fmt.Println("file saved successfully")
+	case "t":
+		tip, _ := getInput("Enter tip amount($): ", reader)
+		fmt.Println(tip)
+		t, err := strconv.ParseFloat(tip, 64)
+		if err != nil {
+			fmt.Println("the tip amount is not a number")
+			promptOptions(b)
+		}
+		b.updateTip(t)
+		fmt.Println("tip added - ", tip)
+		promptOptions(b)
+	default:
+		fmt.Println("choose a valid option")
+		promptOptions(b)
+	}
+}
 
 func main() {
 	/*
@@ -288,5 +339,47 @@ func main() {
 		}
 		updateMenu(menu)
 		fmt.Println(menu)
+	*/
+
+	/*
+		name := "tifa"
+		//updateName(name)
+		//fmt.Println(name)
+		// fmt.Println("memory address of name is: ",&name) // reference to the pointer
+		m := &name
+		//fmt.Println("memory address:",m)
+		//fmt.Println("value at memory address:",*m) // dereference to the value
+		fmt.Println(name)
+		updateName(m)
+		fmt.Println(name)
+	*/
+	/*
+		mario_bill := newBill("mario's bill")
+		fmt.Println(mario_bill)
+	*/
+	/*
+		mario_bill := newBill("mario's bill")
+		fmt.Println(mario_bill.format())
+	*/
+	/*
+		mario_bill := newBill("mario's bill")
+		mario_bill.updateTip(10)
+		mario_bill.addItem("soup", 120)
+		mario_bill.addItem("salad", 100)
+		mario_bill.addItem("pie", 80)
+		mario_bill.addItem("noodle", 120)
+		fmt.Println(mario_bill.format())
+	*/
+	/*
+		mario_bill := createBill()
+		fmt.Println(mario_bill.format())
+	*/
+	/*
+		mario_bill := createBill()
+		promptOptions(mario_bill)
+	*/
+	/*
+		bill := createBill()
+		promptOptions(bill)
 	*/
 }
