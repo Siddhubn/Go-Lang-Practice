@@ -829,8 +829,15 @@ func (b *bill) save() {
 
 Vid 22:
 Interfaces:
+Interface usually groups types together based on their methods, for example in order to enroll circle type into the shape interface it must have the area() and circumf() func for the types, even if one of the functions are not present that type then it cannot be considered within the shape interface
 
-file1.go
+file1.go:
+//shape interface
+type shape interface {
+	area() float64
+	circumf() float64
+}
+
 type square struct {
 	length float64
 }
@@ -854,7 +861,188 @@ func (c circle) circumf() float64{
 	return 2 * math.Pi * c.radius
 }
 
-func printShapeInfo(s){
+func printShapeInfo(s shape){
 	fmt.Printf("area of %T is: %0.2f \n",s,s.area())
 	fmt.Printf("circumference of %T is: %0.2f \n",s,s.circumf())
 }
+
+func main(){
+	shapes:=[]shapes{
+		squares{length: 15.2},
+		circle{radius: 7.5},
+		circle{radius: 12.3},
+		square{length: 4.9},
+	}
+	for _, v:=range shapes{
+		printShapeInfo(v)
+		fmt.Println("---")
+	}
+}
+
+Interfaces: its a way to group together types based on the functions that they have associated with those types, its like help as a general function which helps to select any of the type to be sent as argument to the functions
+
+Multithreading in GoLang:
+in go, the concept similar to multithreading is mainly achieved using:
+- goroutines : lightweight concurrent functions
+- channels: communication between goroutines
+- scheduler: go runtime manages execution simultaneously
+
+Multithreading: multiple tasks running independently at the same time.
+Example:
+- Downloading files
+- Processing API requests
+- Sending emails
+- Database operations
+- Image processing
+Instead of waiting for one task to finish before starting another, tasks run concurrently.
+
+How Go Handles Concurrency:
+Go uses:
+Go Routines:
+A GoRoutine is: a lightweight thread managed by Go runtime.
+creating one is extremely easy: 
+go [before a function call]
+Ex: go myFunction()
+now the functions runs concurrently
+
+Normal Sequential Execution
+code:
+package main
+import (
+	"fmt"
+	"time"
+)
+func task(name string) {
+	for i := 1; i <= 3; i++ {
+		fmt.Println(name, ":", i)
+		time.Sleep(time.Second)
+	}
+}
+func main() {
+	task("Task A")
+	task("Task B")
+}
+Output: [total time: 6sec]
+Task A : 1
+Task A : 2
+Task A : 3
+Task B : 1
+Task B : 2
+Task B : 3
+
+Same Example Using Go Routines
+code:
+package main
+import ("fmt" "time")
+func task(name string){
+	for i:=1;i<=3;i++{
+		fmt.Println(name,":",i)
+		time.Sleep(time.Second)
+	}
+}
+func main(){
+	go task("Task A")
+	go task("Task B")
+	time.Sleep(4*time.Second)
+}
+
+Output:[total time: 3sec]
+Task A : 1
+Task B : 1
+Task A : 2
+Task B : 2
+Task A : 3
+Task B : 3
+
+time.Sleep(4*time.Seconds)
+Because: when main() ends, all goroutines stop immediately, so we paused the main thread to allow goroutines to complete.
+not a professional way
+
+Professional Way -> WaitGroup
+go provides:
+sync.WaitGroup
+used to wait for multiple goroutines to finish
+Example with WaitGroup:
+package main
+import ("fmt" "sync" "time")
+func task(name string, wg *sync.WaitGroup){
+	defer wg.Done()
+	for i:=1;i<=3;i++{
+	fmt.Println(name,":",i)
+	time.Sleep(time.Second)
+	}
+}
+func main(){
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go task("Task A",&wg)
+	go task("Task B",&wg)
+	wg.Wait()
+	fmt.Println("All Tasks completed")
+}
+
+WaitGroup
+wg.Add(2) -> Means: "I am waiting for 2 goroutines."
+defer wg.Done() -> Means: "This goroutine has completed."
+wg.Wait() -> Means: "Block Execution until all goroutines finish."
+
+without concurrency: Task A -> Task B -> Task C
+with goroutines: Task A, Task B, Task C => All Running Together
+
+GoRoutines are NOT OS Threads
+Go uses Lightweight Goroutines
+Advantages: Very low memory, Fast creation, Efficient scheduling, Can create thousands/millions
+
+Channels - Safe Communication:
+When goroutines need to exchange data safely: we use channels
+
+Real Life Example: Imagine workers in a factory, Instead of shouting randomly, they use conveyor belts to pass items safely. that conveyor belt is a channel
+Channel Example:
+package main
+import("fmt")
+func calculateSquare(num int, ch chan int){
+	result:= num*num
+	ch<-result	
+}
+func main(){
+	ch:=make(chan int)
+	go calculateSquare(5, ch)
+	result:=<-ch
+	fmt.Println("Square:",result)
+}
+Output: Square: 25
+
+Creating Channel => ch:=make(chan int)  [creates an integer channel]
+Sending Data => ch <- result [send result into channel]
+Receiving Data => result := <-ch [recieve data from channel]
+
+without channels: multiple goroutines may modify same data simultaneously.
+this causes:
+Race Conditions
+Example: two goroutines updating bank balance simultaneously, final balance becomes incorrect. Channels help synchronize safely.
+
+Real World Use Cases of Go Concurrency:
+Go concurrency is heavily used in:
+- Web Servers
+- API Handling
+- Microservices
+- AI Systems
+- Docker
+- Kubernetes
+- Real-Time chat systems
+- Trading systems
+
+Real-Life Web Server Example
+Suppose 10,000 users access a website,
+without concurrency: one request processed at a time, website becomes slow
+with go: each request handled in separate goroutine, massive scalability
+
+Concurrency vs Parallelism:
+Concurrency: managing multiple tasks together [tasks may not literally run simultaneously]
+Parallelism: Actually running tasks simultaneously on multiple CRU cores
+
+Real Life Example:
+Concurrency: One chef handling multiple dishes smartly
+Parallelism: Multiple chefs cooking at same exact time
+Go supports both:
+Go scheduler automatically uses multiple CPU cores.
