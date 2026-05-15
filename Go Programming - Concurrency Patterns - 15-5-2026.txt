@@ -1,0 +1,154 @@
+Go Programming - Concurrency Patterns
+
+Concurrency Primitives:
+3 main primitives to focus on:
+- Go routines
+- Channels
+- select
+
+Go Routines:
+Primitives.go
+code:
+package main
+import ("fmt" "time")
+
+func someFunc(num string){
+	fmt.Println(num)
+}
+//Asynchronous
+func main(){
+	go someFunc(num:"1")   // go routine
+	// go would fork the function off of its process and runs parallely through main
+	// not going to wait until the execution of the above is completely moves in flow
+	go someFunc(num:"1")
+	go someFunc(num:"1")
+	go someFunc(num:"1")
+	// its doesn't wait for the completion of the functions, go forks the function and executes separately, doesn't wait for the main, currently so it is asynchronous
+	time.Sleep(time.Second*2)
+	fmt.Println(a...:"hi")
+}
+
+//Synchronous
+func main(){
+	go someFunc(num:"1")
+	go someFunc(num:"2")
+	go someFunc(num:"3")
+	
+	time.Sleep(time.Second*2) // makes the main wait for 2 seconds to make the execution of go functions happen // not the join point
+	fmt.Println(a...:"hi")
+}
+
+Go follows a model of concurrency called Fork-Join Model,
+the go routines are child functions forked and moved aay fromt he execution of main flow and are executed seperately, its joining must be manually done to bring back the result of the child to the main execution flow[called the join point] with the join or else the child is ignored and not merged, and yet remains asynchoronosied
+
+Channels:
+used to communicate information between goroutines.
+the goroutines are asynchoronous now and they are running independently and dont require knowledge of each other.
+for the go routines to communicate we can have them reference the same space in memory which is where the channel would reside
+
+when goroutine - 1,2,3 are running independently and we need to make the goroutine 2 and 3 to communicate with each other, where we can add a channel where goroutine 2 can read and goroutine 3 can write on the channel,
+
+channel follow FIFO queues,
+the main function is a go routine as well,
+so as and when it can communicate with the go routines/ child routines through channels as well.
+child goroutines can write and main goroutine can read that channel
+child goroutines can read the write done from the main go routine 
+
+code:
+// write in from the child go routines and read from the main go routine
+package main
+func main(){
+	// make(chan datatype) //syntax for creating a channel and assign it to a variable 
+	myChannel:=make(chan string)  // Channel creation // Shared channel,chan keyword
+// make: result of the make function, chan: channel, string: data we are passing into the channel
+	go func(){               // go routine - an anonymous function/nameless function
+		myChannel<-"data"  // send "data" string to the channel
+	}()   // invoking it now as it is a anonymous/nameless function
+	msg:= <-myChannel   //need to make the main function read from the channel
+	fmt.Println(msg)
+}
+in the above case, it will wait for either the channel to be closed or the message to be received from the channel.
+Here the Channel itself is the joint point which connect the main goroutine with the child go routines, channels acts the conncetion which helps to share information or data between go routines.
+
+Channels follow the FIFO queue methods
+
+Syntaxes:
+Channel Creation inside a main function: myChannel:=make(chan string)
+
+Writing on to a channel: myChannel <- "Data" / any variable's value
+
+Reading from a channel: msg:= <-myChannel
+
+
+Select statement: 
+it lets a go routine wait on multiple communication operations, its going to let our main function wait on messages from multiple channels.
+
+code:
+package main
+
+import "fmt"
+
+func main(){
+	myChannel:=make(chan string)
+	anotherChannel:=make(chan string)
+	go func(){
+		myChannel <- "Data"
+	}()
+
+	go func(){
+		anotherChannel <- "cow"
+	}
+	select {
+	case msgFromMyChannel:= <- myChannel:
+		fmt.Println(msgFromMyChannel)
+	case msgFromAnotherChannel:= <- anotherChannel:
+		fmt.Println(msgFromAnotherChannel)
+	}
+// a select statement is going to block until one of its cases can run
+// in the above scenario we have 2 cases, we can have more
+// first case is if it receives a message from the myChannel
+// second case is if it receives a message from anotherChannel
+// its going to block the flow until it receives a message from one of these channels
+// once it receives a message from a channel, its going to execute the code within that block
+// if the select is able to receive messages from multiple channels at the sametime, its going to choose one of it as random, if multiple messages are ready it will choose one at random, thats what the select statement does.
+}
+
+---------Concurrency primitives are done-----------
+
+Concurrency Patterns: 3 Patterns
+
+1. for-select loop
+2. done channel
+3. pipelines
+
+for-select loop:
+imagine a scenario where we have a array of characters that we want to put onto a channel,
+we want to put each individual from the array onto a channel,
+above is a simple example where we would use a for-select loop
+for select loop is like a using a select statement for each iteration of a for loop
+char=["a","b","c"]
+array in go has a fixed size, if the same array is defined with a datatype and the size is not mentioned then it is called a slice.
+
+pseudocode for adding single chars into the channel from a slice:
+for char in chars
+	select{
+	case channel<-char // putting char one by one onto the channel
+	}
+ 
+code:
+package main
+
+func main(){
+	charChannel:=make(chan)  // Buffered Channel
+// Buffered challenge will have a limited capacity of 3, whereas we wont need a corresponding receiver for these 3 values which is in contrast to the default unbuffered channel to perform synchronised communication between the goroutines.
+// Unbuffered Channel: charChannel:=make(chan string) [no limited size]
+// Buffered Channel: charChannel:=make(chan string,3)
+// An Unbuffered Channel provides a guarantee that exchange between 2 go routines is performed at the instant the send and the receive takes place
+// In a Buffered Channel, we are using the queue like functionality, where we basically can send data onto the channel and just forget about it, that means that the sending go routine can send and go forget upto the allotted capacity
+
+when we have created an unbuffered channel by not passing any capacity as a parameter when we created a channel using make, we will have a sending go routine which wants to send some data to the unbuffered channel when the sending go routine passes some data onto the channel and then that go routine will go into a waiting state that means that the go routine will be blocked, it will be blocked until there is a receiver receiving the data from this unbuffered channel, and a receiving go routine which would recieve the data from the unbuffered channel once we reach the line of code(result:=<-channel), until the receiving go routine receives the data that was sent by the sending go routine, at that the sending go routine will no longer be blocked,
+thats what means when we say that the unbuffered channel only allows go routines to communicate synchoronously.
+Synchronous communication is when the sender needs to await the response from the receiver, so the sender is blocked until there is a response from the receiver, and in this case the response comes through the unbuffered channel,
+so we can think like the channel informing the sender go routine that the receiver has received the data and thats what allows the sending go routine to leave that waiting state
+
+}
