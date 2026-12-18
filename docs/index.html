@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go Lang Practice — Standard-library exercises and a terminal bill</title>
+  <meta name="description" content="Standard-library Go exercises for slices, maps, structs, interfaces, pointers, and channels, plus a terminal billing demo that writes a text file. No go.mod.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/Go-Lang-Practice/">
+  <meta property="og:title" content="Go Lang Practice">
+  <meta property="og:description" content="Standard-library Go exercises for slices, maps, structs, interfaces, pointers, and channels, plus a terminal billing demo that writes a text file. No go.mod.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/Go-Lang-Practice/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">Go Lang Practice</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Go · standard library</p>
+          <h1 id="content" tabindex="-1">Go Lang Practice</h1>
+          <p class="tagline">Commented Go exercises, a channel select that prints one message, and a terminal bill saved as a text file.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Go</li>
+            <li>standard library</li>
+            <li>goroutines</li>
+            <li>channels</li>
+            <li>interfaces</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/Go-Lang-Practice">View on GitHub</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="28" y="18" width="104" height="124" stroke="#ffffff" stroke-width="3"/>
+            <path d="M28 42h104" stroke="#e10600" stroke-width="3"/>
+            <path d="M44 62h72M44 78h48M44 94h72M44 110h36" stroke="#ffffff" stroke-width="3"/>
+            <path d="M44 126h24" stroke="#e10600" stroke-width="3"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Module</dt>
+              <dd>no go.mod</dd>
+            </div>
+            <div>
+              <dt>Select</dt>
+              <dd>prints Data or cow</dd>
+            </div>
+            <div>
+              <dt>Bill file</dt>
+              <dd>bills/&lt;name&gt;.txt</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>Go Lang Practice is a set of Go files and lesson notes in one repository. Other programs do not import it. There is no <code>go.mod</code>, and every import in the <code>.go</code> files is from the standard library: <code>bufio</code>, <code>fmt</code>, <code>math</code>, <code>os</code>, <code>strconv</code>, and <code>strings</code>.</p>
+          <p>The root package is <code>main.go</code>, <code>bill.go</code>, <code>greetings.go</code>, and <code>shapes.go</code>. <code>func main</code> in <code>main.go</code> has no live statements. The examples for variables, printing, arrays, slices, <code>strings</code>, <code>sort</code>, loops, conditionals, functions, maps, and pointers are inside comments. <code>sort</code> is not imported, so those commented lines would not compile as they stand. <code>greetings.go</code> defines <code>sayHello</code>, the slice <code>Points</code> (<code>90, 100, 40, 50</code>), and <code>sayScore</code>, which prints the package variable <code>Score</code> (set to 99 in <code>main.go</code>). The live <code>main</code> does not call them.</p>
+          <p><code>shapes.go</code> defines a <code>shape</code> interface with <code>area</code> and <code>circumf</code>, plus <code>square</code> and <code>circle</code>. <code>printShapeInfo</code> prints both numbers to two decimal places. The function that builds four shapes and prints them is named <code>ruin</code>. No file calls it.</p>
+          <p><code>Concurrency Patterns/primitives.go</code> is a program that still runs. It creates two string channels, sends <code>Data</code> from one goroutine and <code>cow</code> from another, and <code>select</code> prints whichever value arrives first. <code>Concurrency Patterns/asynchronous.go</code> only defines <code>someFunc</code>. The live <code>main</code> does not call it. A comment above <code>main</code> shows four goroutines and <code>time.Sleep</code>. That block is not compiled, and the file does not import <code>time</code>.</p>
+          <p><code>billing app(no gui)/</code> is a second <code>package main</code>. Its <code>main</code> asks for a bill name, then <code>promptOptions</code> calls itself to ask again. <code>a</code> adds an item, <code>t</code> sets the tip, and <code>s</code> writes <code>bills/&lt;name&gt;.txt</code> with mode <code>0644</code>. <code>newBill</code> starts with an empty item map and a tip of 0. The root <code>bill.go</code> is a separate copy: <code>newBill</code> starts with coffee at 250 and sugar at 100, and <code>save</code> writes <code>trials/&lt;name&gt;.txt</code> while printing <code>file saved to bills/&lt;name&gt;.txt</code>.</p>
+          <p>Three text files sit next to the code: <code>GoLang - 13-5-2026.txt</code>, <code>GoLang - 14-5-2026.txt</code>, and <code>Go Programming - Concurrency Patterns - 15-5-2026.txt</code>. They are lesson notes. They are not a build script for the <code>.go</code> files.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Root package</h3>
+            <p><code>main</code> returns immediately. The language tour is the commented blocks in <code>main.go</code>, plus helpers in <code>greetings.go</code> and <code>bill.go</code> that nothing calls.</p>
+          </article>
+          <article class="card">
+            <h3>Shapes</h3>
+            <p><code>square</code> and <code>circle</code> both satisfy <code>shape</code>. <code>ruin</code> would print area and circumference for lengths 5.6 and 2.8 and radii 3.4 and 4.5. It is never called.</p>
+          </article>
+          <article class="card">
+            <h3>Channel select</h3>
+            <p>Two goroutines send on two channels. <code>select</code> receives once. The line you see is either <code>Data</code> or <code>cow</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Terminal bill</h3>
+            <p>From <code>billing app(no gui)/</code>, you name a bill, add items and a tip, and <code>save</code> writes the breakdown under <code>bills/</code>. There is no database and no payment call.</p>
+          </article>
+          <article class="card">
+            <h3>Two bill types</h3>
+            <p>The root bill seeds coffee and sugar and saves under <code>trials/</code>. The billing-app bill starts empty and saves under <code>bills/</code>. The sample files are <code>trials/king.txt</code> and <code>bills/king.txt</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Lesson notes</h3>
+            <p>The three <code>.txt</code> files record the same topics: setup, values, pointers, structs, interfaces, goroutines, channels, and <code>select</code>. They are not compiled.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>You use this repository on your own machine. Nothing here is a library another module imports, and nothing listens on a port.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>Reading the root file</h3>
+            <p>Open <code>main.go</code> when you want the commented examples for slices, maps, strings, loops, and pointers in one place.</p>
+          </article>
+          <article class="card">
+            <h3>One channel message</h3>
+            <p>Run the two files in <code>Concurrency Patterns/</code> when you want <code>select</code> to print a single send.</p>
+          </article>
+          <article class="card">
+            <h3>A bill in the terminal</h3>
+            <p>Run <code>billing app(no gui)/main.go</code> with <code>bill.go</code> when you want to type items and a tip, then save a text file.</p>
+          </article>
+          <article class="card">
+            <h3>A saved breakdown</h3>
+            <p><code>billing app(no gui)/bills/king.txt</code> and <code>trials/king.txt</code> are breakdowns the two <code>format</code> methods already wrote.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Go installed. The repository does not pin a version.</li>
+            <li>A terminal. The billing program reads from stdin.</li>
+            <li>No environment variables. None of the Go files call <code>os.Getenv</code> or load a <code>.env</code> file.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Channel select</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-select" aria-label="Copy channel select command">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-select">go run "Concurrency Patterns/primitives.go" "Concurrency Patterns/asynchronous.go"</code></pre>
+        </div>
+        <p>Run that from the repository root. It prints either <code>Data</code> or <code>cow</code>, then exits. Passing both files matches the README. <code>someFunc</code> is unused by this <code>main</code>, and Go still compiles the package.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Billing demo</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-bill" aria-label="Copy billing demo commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-bill">cd "billing app(no gui)"
+mkdir -p bills
+go run main.go bill.go</code></pre>
+        </div>
+        <p>The first prompt is <code>Create a name for the bill: </code>. The next prompt is <code>choose an option (a-add item, s-save file, t-add tip): </code>. <code>a</code> asks <code>Item name: </code> and <code>Item Price: </code>. <code>t</code> asks <code>Enter tip amount($): </code>. <code>s</code> writes <code>bills/&lt;name&gt;.txt</code> and prints <code>File saved at bills/&lt;name&gt;.txt</code>. <code>os.WriteFile</code> does not create <code>bills/</code>, and a missing directory makes <code>save</code> panic. The directory is already in the repo; <code>mkdir -p bills</code> is what the README runs before the program.</p>
+        <p><code>go run main.go</code> inside that folder does not compile. <code>bill</code> and <code>newBill</code> are declared in <code>bill.go</code>.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Root package</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-root" aria-label="Copy root package command">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-root">go run main.go bill.go greetings.go shapes.go</code></pre>
+        </div>
+        <p>From the repository root, that command compiles and exits without printing. <code>go run main.go</code> alone fails because <code>bill</code> and <code>newBill</code> are in <code>bill.go</code>. <code>go run .</code> also fails here: there is no <code>go.mod</code>, and Go stops with <code>cannot find main module, but found .git/config</code>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Go</strong>
+            <p>No <code>go.mod</code> and no version pin. The commands that run pass <code>.go</code> files to <code>go run</code>.</p>
+          </li>
+          <li>
+            <strong>fmt, bufio, os, strconv, strings</strong>
+            <p><code>bufio</code> reads stdin. <code>strconv.ParseFloat</code> reads prices and tips. <code>strings.TrimSpace</code> cleans each line. <code>os.WriteFile</code> saves the bill. <code>fmt</code> prints and builds the breakdown.</p>
+          </li>
+          <li>
+            <strong>math</strong>
+            <p><code>circleArea</code> in <code>main.go</code> and <code>circle.area</code> / <code>circle.circumf</code> in <code>shapes.go</code> use <code>math.Pi</code>. <code>circleArea</code> is only referenced from a comment.</p>
+          </li>
+          <li>
+            <strong>Goroutines, channels, and select</strong>
+            <p>The live <code>main</code> in <code>Concurrency Patterns/primitives.go</code>. No other file starts a goroutine.</p>
+          </li>
+          <li>
+            <strong>Structs and pointer receivers</strong>
+            <p><code>bill</code> has <code>name</code>, <code>items</code>, and <code>tip</code>. <code>format</code>, <code>updateTip</code>, <code>addItem</code>, and <code>save</code> all use a <code>*bill</code> receiver. The same shape is declared twice, once at the root and once under <code>billing app(no gui)/</code>.</p>
+          </li>
+          <li>
+            <strong>Interfaces</strong>
+            <p><code>shape</code> in <code>shapes.go</code>, implemented by <code>square</code> and <code>circle</code>. <code>printShapeInfo</code> takes the interface.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already visible in the files.</p>
+        </div>
+        <ol class="steps">
+          <li>Give the root package a <code>main</code> that actually runs one lesson. Today every statement in <code>main</code> is commented out, so <code>go run main.go bill.go greetings.go shapes.go</code> prints nothing. Uncommenting the <code>sort</code> block also needs <code>import "sort"</code>, which the file does not have.</li>
+          <li>Call <code>ruin</code>, or move <code>shapes.go</code> to its own program. The interface demo never runs.</li>
+          <li>Add a <code>go.mod</code> if you want <code>go run .</code> to work in this git checkout. That command currently stops with <code>cannot find main module, but found .git/config</code>.</li>
+          <li>Make root <code>save</code> print the path it writes. <code>os.WriteFile</code> uses <code>trials/&lt;name&gt;.txt</code>, then the function prints <code>file saved to bills/&lt;name&gt;.txt</code>.</li>
+          <li>Return after a bad price or tip in both copies of <code>promptOptions</code>. In the billing app, a bad price still reaches <code>addItem</code> after the nested call returns, and a bad tip always calls <code>updateTip</code>, which stores 0. The root copy falls through the same way. Any option other than <code>a</code>, <code>s</code>, or <code>t</code> asks again by calling <code>promptOptions</code>, so a string of bad choices grows the stack.</li>
+          <li>Put a newline between the tip and the total in <code>billing app(no gui)/bill.go</code>. <code>bills/king.txt</code> shows <code>Tip Amount ...$10.00Total:</code> on one line. Root <code>format</code> already separates those lines.</li>
+          <li>Import <code>time</code> in the commented goroutine block in <code>primitives.go</code>, or delete that block. It calls <code>time.Sleep</code>, the file does not import <code>time</code>, and <code>someFunc</code> in <code>asynchronous.go</code> is never called.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>

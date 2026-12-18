@@ -1,5 +1,7 @@
 # Go Lang Practice
 
+**Live site:** https://siddhubn.github.io/Go-Lang-Practice/
+
 Standard-library Go exercises and a small command-line billing demo. The root examples cover Go basics such as slices, maps, structs, interfaces, and pointers. The concurrency examples show goroutines, channels, and `select`.
 
 ## Run locally
